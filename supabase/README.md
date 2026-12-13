@@ -29,8 +29,8 @@ It runs as one Supabase Edge Function (`functions/rawi`) and costs nothing on fr
 6. **Reply**: one to three spoken sentences, read out on the phone in Arabic or English.
 7. **Trace**: every step is written to `traces`; `rawi-judge.html` streams them live (Supabase Realtime).
 
-Heritage facts come only from `knowledge`: 146 passages, the 107 the team wrote and sourced in the experiences and
-the 39 of the Najd guide, embedded by the function itself with gte-small (built into the Edge Runtime). The three
+Heritage facts come only from `knowledge`: 182 passages, the 107 the team wrote and sourced in the experiences,
+the 39 of the Najd guide and 36 notes on the regions of the Kingdom (each with its source), embedded by the function itself with gte-small (built into the Edge Runtime). The three
 session characters carry the few customs they need in their own role (from the same text), so a turn there is one
 model call; the teacher and the guide search the notes.
 
