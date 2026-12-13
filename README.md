@@ -57,7 +57,7 @@ culturelens/
 ├── masaqeel.html   — Al-Masaqil: 3D marble game with AR
 ├── sadu.html       — Al-Sadu: Bedouin weaving, 3D loom with AR + weaving race
 ├── samri.html      — Al-Samri: a Samri night in 3D with AR + rhythm game
-├── samri-ai.js, samri-ai/ — the AI Samri: six topic poems written by AI and their singing
+├── samri-ai.js — the AI Samri: six topic poems written by AI
 ├── samri-ai-server/ — the AI Samri server for typed topics (see its README)
 └── style.css, ui.css, studio.css — Shared styles of the four full experiences
 ```
@@ -83,10 +83,10 @@ culturelens/
 - One live 3D scene: a Samri night in the dunes, two rows of nine kneeling face to face on rugs, a mu'allim at the center of each (in a bisht), a fire at one end. The men are drawn in code: faces with beards, a shemagh and igal that lie on the head and shoulders, hands that land on the drum, and mouths that move with the words they sing
 - The sound is played on the beat by samri-music.js from one file, samri-sounds.mp3, with the real Samri rhythms: the heavy Samri of Unaizah (one stroke on its own, then three in a row) and the light Samri of the rest of Najd (two strokes in a row, then one), the big marjaf drum, claps, and the slap of the drums thrown down. The beat runs on the audio clock, so the dancers, the cues and the scoring stay with what you hear
   - Drums and claps: real recordings of frame drums, a bass drum and hand claps from the Versilian Community Sample Library (VCSL, Versilian Studios, CC0 / public domain), layered into a row of men striking together
-  - Singing: a machine voice, not a recording of a Samri group. An Arabic text-to-speech voice (Piper "ar_JO-kareem") says the verse in the Najdi way, and each syllable is put on the rhythm, held and tuned (WORLD vocoder), seven times over to make a row. The tune is ours, in the style, not a transcription. To be replaced by a real group when one can be recorded
-- The poem is a real Samri verse: يا جر قلبي جر لدن الغصوني / وغصون سدر جرها السيل جرا (one of the best-known Samri poems, attributed to the 19th-century poet Dakhilallah al-Dujaima). The rows sing it half by half, and each word lights up on screen as it is sung
+  - The verse: the rows hum the tune, made in code (no recording and no machine voice), while each word of the verse lights up on screen. The tune is ours, in the style, not a transcription. A recording of a real Samri group can replace the humming when one is made with the singers' permission
+- The poem is a real Samri verse: يا جر قلبي جر لدن الغصوني / وغصون سدر جرها السيل جرا (one of the best-known Samri poems, attributed to the 19th-century poet Dakhilallah al-Dujaima). The rows carry it half by half, and each word lights up on screen in time
 - History: where it began (Al-Qassim, in Najd), the two rows, the drums and both rhythms (tap Heavy or Light to hear them), the call and answer of the poetry (waneen, yisheel, marrad) with the verse, and where it is sung today
-- AI Samri: the story's "A Samri on any topic" lets you pick a topic (the palm, coffee, rain, the falcon, a night of samar, the homeland) and the rows sing a Samri about it: two abyat written by AI (Claude) in the meter of the verse above, sung by the same machine voices, the first row carrying each verse and the second singing it back, each word lighting up as it is sung. These six play with no server. Typing any other topic needs the AI Samri server (samri-ai-server/, see its README): Claude writes the poem, the server checks the meter and the rhyme in code, sends bad tries back to be fixed, then sings it. The AI verses still need a native speaker's review
+- AI Samri: the story's "A Samri on any topic" lets you pick a topic (the palm, coffee, rain, the falcon, a night of samar, the homeland) and the rows sing a Samri about it: two abyat written by AI (Claude) in the meter of the verse above, hummed by the rows on the same tune, the first row carrying each verse and the second singing it back, each word lighting up as it is sung. These six play with no server. Typing any other topic needs the AI Samri server (samri-ai-server/, see its README): Claude writes the poem, the server checks the meter and the rhyme in code, sends bad tries back to be fixed, and the app hums it. The AI verses still need a native speaker's review
 - How it's performed, done with your fingers on the scene: take your seat at the end of the row (drag), tune your drum by wetting the skin (tap, rub), sing the line back (hold through your half of the verse), play the beat of Unaizah (tap on every stroke), sway right and left (swipe), then lift and lower the drums on the leader's call and slap them down with everyone
 - Game: round 1 asks the mu'allim's 4 questions; round 2 is a whole Samri, heavy then light, where you clap with the drum strokes when your row sings and every passage you keep up with moves you one seat closer to the mu'allim
 - AR on Android, Quick Look on iPhone
@@ -96,8 +96,8 @@ culturelens/
 
 ## 🔊 AUDIO NOTES
 - Sounds are played with the Web Audio API. Qahwa, Al-Masaqil and Al-Sadu make theirs in code, with no audio files
-- Al-Samri plays recorded drums and claps and a sung verse from samri-sounds.mp3 (see its section), and falls back to sounds made in code if that file cannot be loaded
-- The AI Samri topics play from samri-ai/<topic>.mp3 (about 300 KB each, loaded when you pick one); typed topics are sung by the AI Samri server
+- Al-Samri plays recorded drums and claps from samri-sounds.mp3 (VCSL, CC0) and hums the verse's tune in code; if that file cannot be loaded, the drums are made in code too
+- The AI Samri topics are hummed in code too, with no audio files; typed topics are written by the AI Samri server and hummed the same way
 - **Must interact with page first** before audio works (browser requirement): the first tap anywhere starts it
 - On iPhone, Al-Samri asks to play as media, so it should sound even with the silent switch on (iOS 16.4 and later; older ones use a silent track for the same effect)
 

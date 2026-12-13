@@ -895,12 +895,6 @@ body > * { position: relative; z-index: 1; }
   transform: scale(4.2);
 }
 
-/* Specific scaling for mudhouse and oud (2.5x smaller than 4.2 -> 1.68) */
-img[src*="mudhouse.png"],
-img[src*="oud.png"] {
-  transform: scale(1.68);
-}
-
 /* ── LANGUAGE TOGGLE SYSTEM ── */
 #lang-toggle {
   background: transparent;

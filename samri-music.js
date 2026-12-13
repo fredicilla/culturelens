@@ -2,14 +2,12 @@
  * samri-music.js — the sound of the Samri: frame drums and the big marjaf, hand claps, the slap of
  * the drums thrown down together, and the two rows singing the verse.
  *
- * The sounds are recordings, kept in one file (samri-sounds.mp3) and played from here on the beat:
- *   - The drums and claps are real frame drums, a bass drum and hand claps from the Versilian
- *     Community Sample Library (VCSL, Versilian Studios, CC0 / public domain), layered so that each
- *     stroke is a row of men striking together, every drum a little different, not quite at once.
- *   - The singing is a machine voice, not a recording of a Samri group: an Arabic text-to-speech
- *     voice (Piper "ar_JO-kareem") says the verse in the Najdi way, and each syllable is then moved
- *     onto the rhythm, held for its note and given the pitch of the tune (WORLD vocoder), seven
- *     times over with different mouths and tunings to make a row. A real group should replace it.
+ * The drums and claps are recordings, kept in one file (samri-sounds.mp3) and played from here on the beat:
+ *   real frame drums, a bass drum and hand claps from the Versilian Community Sample Library (VCSL,
+ *   Versilian Studios, CC0 / public domain), layered so that each stroke is a row of men striking
+ *   together, every drum a little different, not quite at once.
+ * The rows carry the tune by humming it, made here in code (no recording and no machine voice), while the
+ * words of the verse light up on screen. A recording of a real Samri group can replace the humming later.
  * If the file cannot be loaded, simple sounds made in code stand in, so there is never silence.
  *
  * A small scheduler plays the beat on the audio clock. Everything that moves or is judged
@@ -39,7 +37,7 @@ export const STYLES = {
   heavy: { bpm: 48, strokes: [[0, 'tak', 1], [2, 'dum', 0.85], [3, 'tak', 0.95], [4, 'dum', 0.8]] },
   light: { bpm: 72, strokes: [[0, 'dum', 1], [1, 'dum', 0.6], [3, 'tak', 0.9]] }
 };
-// the tune as plain notes (midi): [beat, note, beats]. Only hummed when the recordings are missing.
+// the tune as plain notes (midi): [beat, note, beats]. The rows hum it (made in code).
 export const LINES = {
   wan: [[0, 50, 1.4], [1.4, 51.5, 0.5], [1.9, 53, 0.9], [2.8, 51.5, 0.5], [3.3, 50, 0.7]],
   h1: [[0, 50, 0.67], [0.67, 53, 0.33], [1, 55, 0.67], [1.67, 57, 0.33], [2, 55, 0.67], [2.67, 53, 0.33], [3, 55, 1]],
@@ -57,10 +55,7 @@ const CLIPS = {
   dum2: [4.78, 1.0, 0.05], dum3: [5.86, 1.0, 0.05], marjaf0: [6.94, 1.3, 0.05],
   marjaf1: [8.32, 1.3, 0.05], slap0: [9.7, 1.2, 0.05], solo_dum: [10.98, 1.0, 0.05],
   solo_tak: [12.06, 0.45, 0.05], tak0: [12.59, 0.42, 0.05], tak1: [13.09, 0.42, 0.05],
-  tak2: [13.59, 0.42, 0.05], tak3: [14.09, 0.42, 0.05], v_a_h1_48: [14.59, 5.0623, 0.1576],
-  v_a_h1_72: [19.7323, 3.5068, 0.1717], v_a_h2_48: [23.3191, 5.0681, 0.1657], v_a_h2_72: [28.4672, 3.5166, 0.1714],
-  v_b_h1_48: [32.0637, 5.0981, 0.175], v_b_h1_72: [37.2418, 3.4945, 0.1459], v_b_h2_48: [40.8163, 5.0848, 0.1662],
-  v_b_h2_72: [45.9811, 3.5199, 0.1691], v_wan: [49.581, 4.8467, 0.0552]
+  tak2: [13.59, 0.42, 0.05], tak3: [14.09, 0.42, 0.05]
 };
 // the verse as it is sung. Each half takes twelve pulses (two cycles of the beat); a syllable is
 // [pulse it starts on, pulses it lasts, the word it begins (or -1), how open the mouth is on its vowel]
@@ -325,9 +320,9 @@ export class Music {
         try { c.gain.gain.cancelScheduledValues(at); c.gain.gain.setValueAtTime(c.gain.gain.value, at); c.gain.gain.linearRampToValueAtTime(0.0001, at + 0.14); c.src.stop(at + 0.18); } catch (e) {}
         h.end = Math.min(h.end, at + 0.14);
       } };
-    } else if (!this.buf) {
+    } else {
       h = this.hum(t, LINES[what], 60 / bpm, { voices: what === 'wan' ? 1 : 3, vol: 0.09 * vol });
-    } else return { end: t, stop: function () {} };
+    }
     h.row = what === 'wan' ? -1 : row; h.what = what; h.t0 = t; h.pulse = 60 / bpm / 3;
     this.voices = this.voices.filter(function (x) { return x.end > self.time() - 0.5; });
     this.voices.push(h);
@@ -339,6 +334,13 @@ export class Music {
     o = o || {};
     if (!this.ctx || !SINGING || this.voicesOff) return { end: t, stop: function () {} };
     var self = this, row = o.row ? 1 : 0, vol = (o.vol == null ? 1 : o.vol) * this.voiceVol;
+    if (seg.hum) {   // no recording of this phrase: the row hums the tune of that half (made in code)
+      var hh = this.hum(t, LINES[seg.hum], 60 / STYLES.heavy.bpm, { voices: 3, vol: 0.09 * vol });
+      hh.row = row; hh.what = what; hh.t0 = t; hh.pulse = 60 / STYLES.heavy.bpm / 3;
+      this.voices = this.voices.filter(function (x) { return x.end > self.time() - 0.5; });
+      this.voices.push(hh);
+      return hh;
+    }
     var c = this.playSeg(seg, t, 0.95 * vol, { pan: this.rowPan[row], wet: 0.8 });
     if (!c) return { end: t, stop: function () {} };
     var h = { end: c.end, row: row, what: what, t0: t, pulse: 60 / STYLES.heavy.bpm / 3, stop: function (at) {
@@ -362,7 +364,7 @@ export class Music {
   }
   // every voice stops (with a short fade)
   hush(at) { this.voices.forEach(function (v) { try { v.stop(at); } catch (e) {} }); }
-  // a row humming a line, made in code: only used when the recordings could not be loaded
+  // a row humming a line, made in code
   hum(t, line, secPerBeat, o) {
     o = o || {};
     var c = this.ctx, nodes = [], voices = o.voices || 3, vol = (o.vol || 0.07) / Math.sqrt(voices), shift = o.shift || 0;

@@ -2,9 +2,9 @@
  * samri.js — Al-Samri, the night art of Najd.
  *
  * One live 3D scene (samri-world.js) carries the whole experience, with its sound played on the beat
- * by samri-music.js (recorded frame drums and claps, and a machine voice singing the verse):
+ * by samri-music.js (recorded frame drums and claps, and the rows humming the tune, made in code):
  *   1. History (#story)           a Samri night in the dunes outside Unaizah while the story is told,
- *                                 and a Samri written by AI on a topic you pick, sung by the rows (samri-ai.js)
+ *                                 and a Samri written by AI on a topic you pick, carried by the rows (samri-ai.js)
  *   2. How it's performed (#how)  done with your fingers: take your seat at the end of the row,
  *                                 tune your drum, sing a line of the poem back, play the heavy
  *                                 Samri beat of Unaizah, sway, lift the drums and slap them down
@@ -47,7 +47,7 @@
  */
 import { World, ROW } from './samri-world.js';
 import { Music, STYLES, SUNG } from './samri-music.js';
-import { BANK as AI_BANK, TOPICS as AI_TOPICS, aiUrl, loadTopic, composeLive, singLive } from './samri-ai.js';
+import { BANK as AI_BANK, TOPICS as AI_TOPICS, aiUrl, loadTopic, composeLive } from './samri-ai.js';
 
 // ════════════════════════════════════════════════════════════
 // helpers
@@ -790,7 +790,7 @@ function pickTopic(key) {
     a.seg = r.seg; startAIPerf();
   }).catch(function () { if (S.ai !== a) return; a.status = 'error'; a.msg = AIT.errLoad; aiRender(); });
 }
-// any other topic: the AI Samri server writes it (Claude), then sings each half for each row
+// any other topic: the AI Samri server writes it (Claude), then the rows hum it
 function askTopic(topic) {
   if (aiBusy() || !aiUrl()) return;
   music.unlock();
@@ -803,22 +803,9 @@ function askTopic(topic) {
       aiRender(); return;
     }
     a.poem = r.poem; a.status = 'teaching'; aiRegister(a); aiRender();
-    // two at a time, in the order the rows will need them; the singing starts once the first verse is ready
-    var order = aiSteps(a.poem), i = 0, ctx = music.ensure();
-    function next() {
-      if (i >= order.length || S.ai !== a) return;
-      var st = order[i++];
-      singLive(aiHalf(a.poem.abyat[st.bi], st.part), st.part === 's' ? 'sadr' : 'ajz', st.row, ctx).then(function (seg) {
-        if (S.ai !== a) return;
-        a.seg[st.name] = seg;
-        if (!a.perf && order.slice(0, 2).every(function (o) { return a.seg[o.name]; })) startAIPerf();
-        next();
-      }).catch(function (e) {
-        if (S.ai !== a) return;
-        if (!a.perf) { a.status = 'error'; a.msg = e && e.message === 'busy' ? AIT.errBusy : AIT.errNet; aiRender(); } else a.lost = true;
-      });
-    }
-    next(); next();
+    // the rows hum each half on the tune (made in code), so the poem can start at once
+    aiSteps(a.poem).forEach(function (st) { a.seg[st.name] = { hum: st.part === 's' ? 'h1' : 'h2' }; });
+    startAIPerf();
   });
 }
 // the rows sing the poem over soft drums; the chips wait until they're done

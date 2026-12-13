@@ -3,21 +3,18 @@
  *
  * Two ways a poem comes:
  *   - The topics below ship with the app: the poems were written by AI (Claude) ahead of time, checked
- *     for the meter and the rhyme, and sung ahead of time by the same machine voices as the rest of the
- *     Samri (one small audio file per topic, in samri-ai/). They work with no server.
+ *     for the meter and the rhyme. They work with no server.
  *   - Any other topic needs the AI Samri server (the samri-ai-server folder): Claude writes two abyat on
- *     the topic, the server checks the meter and the rhyme (and sends bad tries back to be fixed), then
- *     sings each half for each row. Set its address in AI_URL below (or open the page once with
+ *     the topic, the server checks the meter and the rhyme (and sends bad tries back to be fixed). Set its address in AI_URL below (or open the page once with
  *     ?ai=https://your-server, which is remembered on that device).
  *
  * The meter is the one of the verse the app teaches (يا جر قلبي جر لدن الغصوني): every half is twelve
  * sung syllables, L L S L  L L S L  L S L L, so every poem fits the same rhythm and the same tune.
- * The singing is a machine voice (Arabic text-to-speech set to the tune), not a recording of a group.
+ * The rows hum the tune of each half (made in code, see samri-music.js) while its words light up on screen.
  */
 export var AI_URL = '';
 
-// where a topic's audio begins: a click this far in, then the phrases at [start, length, lead-in before the first pulse]
-var CLICK = 0.25;
+// each poem's phrases by name (b<verse><s=sadr, a=ajz><row>); the numbers are from when they had recordings, only the names are used now
 export var BANK = {
   palm: {
     topic: {en: "The palm tree", ar: "النخلة"},
@@ -99,31 +96,15 @@ export function aiUrl() {
   return (u || '').replace(/\/+$/, '');
 }
 
-// where in a decoded file the click landed, compared to where it was put
-export function clickOffset(buf, at) {
-  var d = buf.getChannelData(0), n = Math.min(d.length, Math.floor(buf.sampleRate * (at + 0.35))), k = -1;
-  for (var i = 0; i < n; i++) if (Math.abs(d[i]) > 0.25) { k = i; break; }
-  return k < 0 ? 0 : k / buf.sampleRate - at;
-}
-function decode(ctx, bytes) {
-  return new Promise(function (res, rej) { var p = ctx.decodeAudioData(bytes, res, rej); if (p && p.then) p.then(res, rej); });
-}
-function b64(s) { var bin = atob(s), u = new Uint8Array(bin.length); for (var i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i); return u.buffer; }
 
 // a topic that ships with the app: its poem, and each phrase as { buf, at, len, lead }
-var loaded = {};
 export function loadTopic(key, ctx) {
-  if (loaded[key]) return loaded[key];
+  // no audio files: every phrase is hummed in code, the first half (sadr) on the tune's first line, the second (ajz) on its second
   var t = BANK[key];
-  loaded[key] = fetch('samri-ai/' + key + '.mp3').then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.arrayBuffer(); })
-    .then(function (bytes) { return decode(ctx, bytes); })
-    .then(function (buf) {
-      var off = clickOffset(buf, CLICK), seg = {};
-      Object.keys(t.clips).forEach(function (k) { var c = t.clips[k]; seg[k] = { buf: buf, at: c[0] + off, len: c[1], lead: c[2] }; });
-      return { poem: t, seg: seg };
-    });
-  loaded[key].catch(function () { delete loaded[key]; });
-  return loaded[key];
+  if (!t) return Promise.reject(new Error('topic'));
+  var seg = {};
+  Object.keys(t.clips).forEach(function (k) { seg[k] = { hum: k.charAt(2) === 's' ? 'h1' : 'h2' }; });
+  return Promise.resolve({ seg: seg });
 }
 
 function post(path, body, ms) {
@@ -158,15 +139,5 @@ export function composeLive(topic) {
     if (!r || !r.ok) return r;
     var poem = cleanPoem(r.poem);
     return poem ? { ok: true, poem: poem } : { ok: false, error: 'net' };
-  });
-}
-// one row singing one half, through the server
-export function singLive(half, part, row, ctx) {
-  return post('/sing', { half: { text: half.text, syl: half.syl }, part: part, row: row }, 90000).then(function (r) {
-    if (!r || !r.ok || typeof r.mp3 !== 'string') throw new Error((r && r.error) || 'net');
-    return decode(ctx, b64(r.mp3)).then(function (buf) {
-      var off = Math.max(0, clickOffset(buf, +r.click || 0.03));
-      return { buf: buf, at: off, len: buf.duration - off, lead: +r.lead || 0 };
-    });
   });
 }
