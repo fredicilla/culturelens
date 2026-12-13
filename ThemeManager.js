@@ -134,8 +134,6 @@
   function motifSize(key, scale) { return P ? P.size(key, scale) : 'auto'; }
   function paint(el, key, mode, scale) {
     if (!el || !REGIONS[key]) return;
-    // the app's own pages are light now: their patterns use the bright palettes from the Figma
-    if (mode === 'full' && document.body && document.body.classList.contains('cl-app')) mode = 'bright';
     el.style.backgroundImage = motif(key, mode);
     el.style.backgroundSize = motifSize(key, scale);
   }
@@ -196,7 +194,7 @@
     // the app's own pages keep the logo's ink strip on top; the experiences take the region's dark
     var meta = document.querySelector('meta[name="theme-color"]');
     if (!meta) { meta = document.createElement('meta'); meta.name = 'theme-color'; document.head.appendChild(meta); }
-    meta.content = b.classList.contains('cl-app') ? '#FFF8F3' : c.bg;
+    meta.content = b.classList.contains('cl-app') ? '#0E0B1A' : c.bg;
 
     updateRegionUI(key);
   }
@@ -427,7 +425,23 @@
       var key = p.getAttribute('data-region-key');
       p.addEventListener('click', function () { enterRegion(key); });
     });
-    // the four categories under the map: open in the picked region (or ask for one first)
+    // the five regions: each row in its own pattern, with how many full experiences it has
+    screen.querySelectorAll('.rm-legend [data-region-key]').forEach(function (p) {
+      var key = p.getAttribute('data-region-key');
+      var sw = p.querySelector('.sw');
+      if (sw) paint(sw, key, 'full', 0.9);
+      var n = Object.keys(CATALOG).filter(function (id) { return CATALOG[id].page && inRegion(CATALOG[id], key); }).length;
+      var text = p.querySelector('span:not(.sw)');
+      if (text && !text.querySelector('.rm-count')) {
+        var c = document.createElement('i');
+        c.className = 'rm-count translatable';
+        c.setAttribute('data-en', n ? (n === 1 ? '1 full experience' : n + ' full experiences') : 'Stories and guides');
+        c.setAttribute('data-ar', n ? (n === 1 ? 'تجربة كاملة' : n === 2 ? 'تجربتين كاملة' : arNum(n) + ' تجارب كاملة') : 'قصص وأدلة');
+        c.textContent = c.getAttribute('data-' + lang());
+        text.appendChild(c);
+      }
+    });
+    // the four categories under the regions: open in the picked region (or ask for one first)
     screen.querySelectorAll('.cat-card[data-category]').forEach(function (b) {
       var cat = b.getAttribute('data-category');
       var n = Object.keys(CATALOG).filter(function (id) { return CATALOG[id].cat === cat; }).length;
@@ -435,7 +449,7 @@
       if (num) num.textContent = lang() === 'ar' ? arNum(n) : String(n);
       b.addEventListener('click', function () {
         var key = picked || activeKey;
-        if (!key) { toast('Pick a region on the map first', 'اختر منطقة من الخريطة أول'); return; }
+        if (!key) { toast('Pick a region first', 'اختر منطقة أول'); return; }
         remember(key);
         window.location.href = b.getAttribute('data-href');
       });

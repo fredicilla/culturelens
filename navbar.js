@@ -1,7 +1,7 @@
 // ── CultureLens bottom navigation ──
 // Each page sets `window.ACTIVE_NAV = 'explore' | 'community' | 'account'`
-// before loading this script. The nav renders itself on the paper, with a short
-// bar in the region's color over the active item.
+// before loading this script. The nav renders itself on the night strip, with a
+// gold Sadu diamond over the active item.
 (function () {
   var active = (typeof window.ACTIVE_NAV === 'string') ? window.ACTIVE_NAV : '';
 
@@ -13,21 +13,21 @@
     '  max-width: 430px; margin: 0 auto;',
     '  height: calc(66px + env(safe-area-inset-bottom, 0px)); padding: 0 8px env(safe-area-inset-bottom, 0px);',
     '  display: flex; justify-content: space-around; align-items: stretch;',
-    '  background: #FFFFFF; box-shadow: 0 -1px 0 rgba(15, 40, 55, 0.08), 0 -6px 20px rgba(15, 40, 55, 0.05);',
+    '  background: #0E0B1A; border-top: 1px solid rgba(227, 196, 122, 0.18);',
     '}',
     '.cl-nav-item {',
     '  position: relative; flex: 1;',
     '  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;',
-    '  text-decoration: none; color: #8C99A1;',
+    '  text-decoration: none; color: rgba(244, 238, 228, 0.55);',
     '  font-family: var(--f, inherit); font-size: 12px; font-weight: 600;',
     '  -webkit-tap-highlight-color: transparent;',
     '}',
     '.cl-nav-item .cl-nav-icon { width: 23px; height: 23px; display: flex; align-items: center; justify-content: center; }',
     '.cl-nav-item .cl-nav-icon svg { width: 100%; height: 100%; stroke: currentColor; fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }',
-    '.cl-nav-item.active { color: #EB5A3C; font-weight: 700; }',
+    '.cl-nav-item.active { color: #E3C47A; font-weight: 700; }',
     '.cl-nav-item.active::before {',
-    '  content: ""; position: absolute; top: 0; left: 50%; width: 34px; height: 3px; margin-left: -17px; border-radius: 0 0 3px 3px;',
-    '  background: #EB5A3C;',
+    '  content: ""; position: absolute; top: -4px; left: 50%; width: 8px; height: 8px; margin-left: -4px; transform: rotate(45deg);',
+    '  background: #E3C47A;',
     '}'
   ].join('\n');
 

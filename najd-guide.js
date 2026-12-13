@@ -485,33 +485,33 @@
     '@media (prefers-reduced-motion:reduce){.ng-stage,.ng-stagewrap{transition:none}}' +
     // the Figma look (Nov 2026): a full page, cream, navy and orange, round bubbles; opened from the header's «المساعد»
     '#ng-btn,#ng-peek{display:none!important}' +
-    '#ng-panel{--g-acc:var(--acc,#EB5A3C);--g-ink:#0F2837;inset:0;width:auto;max-width:430px;margin:0 auto;background:#FFF8F3;transform:translateY(100%);box-shadow:none}' +
+    '#ng-panel{--g-acc:var(--acc,#7A2E3A);--g-ink:#16121D;inset:0;width:auto;max-width:430px;margin:0 auto;background:#F4EEE4;transform:translateY(100%);box-shadow:none}' +
     'html[dir="rtl"] #ng-panel{transform:translateY(100%)}#ng-panel:not(.open){visibility:hidden;transition:transform .32s,visibility 0s .32s}' +
-    '.ng-head{background:#FFF8F3;color:#0F2837;border-bottom:1px solid rgba(15,40,55,.08)}' +
-    '.ng-head .ng-face{width:44px;height:44px;border-radius:50%;background:#0F2837;border:0}' +
-    '.ng-head b{font-size:17px}.ng-head small{color:#8C99A1;font-size:12.5px}' +
-    '.ng-head .ng-x{border:0;background:#FBEFE7;color:#0F2837;border-radius:50%;width:38px;height:38px}' +
+    '.ng-head{background:#F4EEE4;color:#16121D;border-bottom:1px solid rgba(22,18,29,.08)}' +
+    '.ng-head .ng-face{width:44px;height:44px;border-radius:50%;background:#16121D;border:0}' +
+    '.ng-head b{font-size:17px}.ng-head small{color:rgba(22,18,29,.5);font-size:12.5px}' +
+    '.ng-head .ng-x{border:0;background:#EBE3D5;color:#16121D;border-radius:50%;width:38px;height:38px}' +
     '.ng-band{display:none}' +
-    '.ng-call{background:#fff;color:#0F2837;border:0;border-radius:18px;box-shadow:0 4px 16px rgba(15,40,55,.08);padding:10px 12px}' +
+    '.ng-call{background:#FBF8F2;color:#16121D;border:1px solid rgba(22,18,29,.14);border-radius:10px;padding:10px 12px}' +
     'html[dir="rtl"] .ng-call{padding:10px 12px}' +
-    '.ng-call .ng-face{background:#0F2837;border:0}.ng-call small{color:#4B5E69}' +
+    '.ng-call .ng-face{background:#16121D;border:0}.ng-call small{color:rgba(22,18,29,.72)}' +
     '.ng-call .ng-call-i{background:var(--g-acc);color:#fff}' +
-    '.ng-stagebox{background:radial-gradient(circle at 50% 30%,#1F4357,#0F2837 72%)}' +
+    '.ng-stagebox{background:radial-gradient(circle at 50% 30%,#2A2338,#16121D 72%)}' +
     '.ng-bigmic{background:var(--g-acc);color:#fff;box-shadow:0 0 0 calc(var(--lv) * 12px) rgba(235,90,60,.25)}' +
     '.ng-end{border-color:rgba(255,255,255,.35)}' +
     '.ng-msg{border-radius:18px;font-size:15px;line-height:1.75;padding:11px 15px}' +
-    '.ng-msg.bot{background:#fff;border:0;box-shadow:0 2px 10px rgba(15,40,55,.06);border-start-start-radius:6px}' +
+    '.ng-msg.bot{background:#fff;border:0;box-shadow:0 2px 10px rgba(22,18,29,.06);border-start-start-radius:6px}' +
     '.ng-msg.bot.talking{box-shadow:0 0 0 2px rgba(235,90,60,.45)}' +
-    '.ng-msg.me{background:#0F2837;color:#fff;border-start-end-radius:6px}' +
+    '.ng-msg.me{background:#16121D;color:#fff;border-start-end-radius:6px}' +
     '.ng-msg a.ng-try{border-radius:999px;color:#fff;padding:8px 16px}' +
-    '.ng-listen{border-color:rgba(15,40,55,.12);border-radius:999px}' +
-    '.ng-chips button{border-radius:999px;background:#fff;border:1px solid rgba(15,40,55,.12);color:#0F2837;padding:7px 13px}' +
-    '.ng-chips button:hover{background:#0F2837;color:#fff}' +
-    '.ng-form{background:#fff;border-top:0;box-shadow:0 -4px 16px rgba(15,40,55,.06);align-items:center}' +
+    '.ng-listen{border-color:rgba(22,18,29,.12);border-radius:999px}' +
+    '.ng-chips button{border-radius:6px;background:#FBF8F2;border:1px solid rgba(22,18,29,.12);color:#16121D;padding:7px 13px}' +
+    '.ng-chips button:hover{background:#16121D;color:#fff}' +
+    '.ng-form{background:#fff;border-top:0;box-shadow:0 -4px 16px rgba(22,18,29,.06);align-items:center}' +
     '.ng-form input{background:#F7F1EC;border:0;border-radius:999px;padding:13px 18px}' +
     '.ng-form button#ng-send{width:48px;height:48px;padding:0;border-radius:50%;flex:none;display:grid;place-items:center}' +
     '.ng-form button#ng-send svg{width:20px;height:20px}html[dir="rtl"] .ng-form button#ng-send svg{transform:scaleX(-1)}' +
-    '.ng-form .ng-mic{height:48px;width:48px;border-radius:50%;border-color:rgba(15,40,55,.15);color:#0F2837}';
+    '.ng-form .ng-mic{height:48px;width:48px;border-radius:50%;border-color:rgba(22,18,29,.15);color:#16121D}';
 
   var PANEL = '<div class="ng-head"><span class="ng-face">' + MANsvg() + '</span><div><b id="ng-title"></b><small id="ng-sub"></small></div>' +
     '<button class="ng-x" id="ng-x" type="button" aria-label="Close">✕</button></div>' +
