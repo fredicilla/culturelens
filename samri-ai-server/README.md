@@ -1,16 +1,15 @@
 # AI Samri server
 
-The small server behind "A Samri on any topic", the chapter near the end of the Samri story in `samri.html`. You type a topic, Claude writes two abyat of Najdi Samri on it, the server checks they fit the rhythm the rows sing, and then it sings every half in the two rows' voices so the men on screen perform it.
+The small server behind "A Samri on any topic", the chapter near the end of the Samri story in `samri.html`. You type a topic, Claude writes two abyat of Najdi Samri on it, and the server checks they fit the rhythm the rows sing. The app then performs it: the rows hum the tune (made in code in the app) while the words light up.
 
-The app works without it. The six topic chips (the palm, coffee, rain, the falcon, a night of samar, the homeland) ship with the app, already written and sung, so they play with no server and no internet. The server is only for topics people type.
+The app works without it. The six topic chips (the palm, coffee, rain, the falcon, a night of samar, the homeland) ship with the app, already written, so they play with no server and no internet. The server is only for topics people type.
 
 ## How it works
 
 - `POST /compose {"topic": "البحر"}` asks Claude for the poem. Claude answers through a tool with a fixed shape: the Arabic text of every half plus its 12 sung syllables in a Latin spelling, with marks for where each word starts. `samri_verse.py` checks the meter (L L S L, L L S L, L S L L, the pattern of يا جر قلبي جر لدن الغصوني), the two rhymes and the word marks. If anything is off, the problems go back to Claude and it fixes them, up to 4 tries. Unsuitable topics (offensive, political, real people, brands...) are refused.
-- `POST /sing {"half": ..., "part": "sadr" | "ajz", "row": 0 | 1}` sings one half as one row. An Arabic text-to-speech voice says the words, then WORLD moves every syllable onto its pulse, holds the vowels and sets them on the tune; three takes by two singers each make the row. It answers with an mp3. The app asks for the 8 halves of a poem two at a time and the rows start as soon as the first verse is ready.
 - `GET /health` says it's up, which model it uses, and whether it's in test mode.
 
-Without an API key (or with `SAMRI_MOCK=1`) the server runs in test mode: `/compose` answers from the six shipped poems, so you can try the singing for free.
+Without an API key (or with `SAMRI_MOCK=1`) the server runs in test mode: `/compose` answers from the six shipped poems, so you can try it for free.
 
 ## Files
 
@@ -19,20 +18,16 @@ Without an API key (or with `SAMRI_MOCK=1`) the server runs in test mode: `/comp
 | `app.py` | the web server (FastAPI): the endpoints, limits, cache |
 | `compose.py` | the Claude call: the prompt, the tool, the retry loop |
 | `samri_verse.py` | the meter, the rhyme and the spelling, and the checker |
-| `samri_sing.py` | the singer |
-| `get_voice.py` | downloads the voice into `models/` (about 60 MB, once) |
 | `poems.json` | the six shipped poems; `make_bank.py` writes it |
-| `sing_bank.py`, `clips.json` | sing the shipped poems into `../samri-ai/*.mp3` and `../samri-ai.js` |
 | `Dockerfile` | the same thing as one container |
 
 ## Run it on your computer
 
-You need Python 3.10 to 3.13. On Windows pip finds ready-made packages for everything. On Mac and Linux it has to compile `pyworld`, so you need a C compiler (Xcode command line tools, or `build-essential`), or use Docker instead.
+You need Python 3.10 to 3.13. pip finds ready-made packages for everything, or use Docker instead.
 
 ```
 cd samri-ai-server
 pip install -r requirements.txt
-python get_voice.py
 python -m uvicorn app:app --port 7860
 ```
 
@@ -78,7 +73,6 @@ The address changes every time you start the tunnel, and Cloudflare makes no upt
 
 ## Putting it online for good
 
-The singing needs real CPU: about 2 seconds of one core per half, so 2 cores keep up with the rows. Hosts that give a small slice of a CPU will be too slow (set `SAMRI_TAKES=1` there and the singing gets about three times faster, with a thinner row).
 
 **Google Cloud Run** has a monthly free tier of 180,000 vCPU-seconds, 360,000 GiB-seconds and 2 million requests. A poem takes very roughly 70 vCPU-seconds with the settings below (most of it waiting for Claude), so a couple of thousand poems a month should fit. It needs a Google Cloud account with billing turned on. With the gcloud CLI, in this folder:
 
@@ -120,21 +114,18 @@ Now the topic box shows for everyone. The site's address has to be in the server
 | `ALLOWED_ORIGINS` | the live site and local ports | sites allowed to call the server, comma separated |
 | `SAMRI_PER_HOUR` | 20 | poems per visitor per hour |
 | `SAMRI_PER_DAY` | 150 | poems for everyone per day, a cap on the API bill |
-| `SAMRI_SING_PER_HOUR` | 200 | sung halves per visitor per hour (a poem is 8) |
-| `SAMRI_TAKES` | 3 | takes per row; fewer is faster and thinner |
 | `SAMRI_WORKERS` | CPU count | halves sung at the same time |
 | `SAMRI_MOCK` | off | `1` forces test mode |
 | `PORT` | 7860 | the port (Cloud Run sets it itself) |
 
 ## Cost
 
-Only `/compose` costs money; the singing is just CPU. One try sends Claude about 2,500 tokens (the instructions, the example and the tool) and gets about 1,000 back. Sonnet 5.5 was reported at launch at $2 per million input tokens and $10 per million output tokens (check Anthropic's pricing page for the current numbers), so that's about 1.5 US cents a try. Most poems should need one or two tries; the worst case, 4 tries, is about 8 cents. The daily cap of 150 poems keeps a bad day under about 12 dollars. Setting a monthly spend limit in the Anthropic Console as well is a good idea.
+Only `/compose` costs money. One try sends Claude about 2,500 tokens (the instructions, the example and the tool) and gets about 1,000 back. Sonnet 5.5 was reported at launch at $2 per million input tokens and $10 per million output tokens (check Anthropic's pricing page for the current numbers), so that's about 1.5 US cents a try. Most poems should need one or two tries; the worst case, 4 tries, is about 8 cents. The daily cap of 150 poems keeps a bad day under about 12 dollars. Setting a monthly spend limit in the Anthropic Console as well is a good idea.
 
 ## Things to know
 
 - **The verses need a person.** The code checks the meter, the rhymes and the word marks, but nothing checks the meaning, the dialect or the taste. The six shipped poems were written by AI and need a native speaker's review (Dr. Abad) before the app goes beyond the hackathon; typed-topic poems are a demo.
 - **The live Claude call hasn't been run yet.** The retry loop was tested through the real Anthropic SDK against a fake API, and everything else end to end in test mode, but no real key was used. Try a few topics before demo day. If Sonnet struggles with the meter, `SAMRI_MODEL=claude-opus-5-5` is worth a try (it costs more).
-- **The voice is a machine voice** (Arabic text-to-speech set to the tune), not recordings of a group. It's Piper's "ar_JO-kareem" voice; its model card points to github.com/AliMokhammad/arabicttstrain for the license, which I couldn't open from here. Check it before any use beyond the hackathon.
 - **The key stays on the server.** The app never sees it. `ALLOWED_ORIGINS` only stops other websites from calling the server in a browser, not scripts, which is why the limits and the daily cap are there.
 - **`?ai=` works for any address**, so a link can point someone's page at a different server. The page shows whatever comes back as plain text and checks its shape, so the worst a bad server can do is show a bad poem.
-- **After fixing a shipped poem** in `make_bank.py`: `python make_bank.py`, then `python sing_bank.py palm` (the topic you changed) sings it again and updates `../samri-ai/palm.mp3` and `../samri-ai.js`.
+- **After fixing a shipped poem** in `make_bank.py`: `python make_bank.py`, then copy the poem into `../samri-ai.js`.
